@@ -2,3 +2,32 @@
 zig-out/
 zig-pkg/
 *.o
+
+# Generated boot media
+iso_root/
+*.iso
+*.img
+*.bin.tmp
+
+# Compiled objects and libraries
+*.o
+*.a
+*.so
+
+# Debugging and crash artifacts
+*.core
+core
+core.*
+
+# Logs
+*.log
+
+# Editor and IDE files
+*.swp
+*.swo
+*~
+.idea/
+
+# OS-specific files
+.DS_Store
+Thumbs.db

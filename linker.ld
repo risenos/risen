@@ -27,6 +27,11 @@ SECTIONS
         *(.data .data.*)
     } :data
 
+    .limine_requests : ALIGN(8)
+    {
+        KEEP(*(.limine_requests))
+    } :data
+
     .bss : ALIGN(4K)
     {
         *(COMMON)
