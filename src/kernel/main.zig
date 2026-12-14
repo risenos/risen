@@ -86,6 +86,14 @@ fn serialWriteString(message: []const u8) void {
     }
 }
 
+fn serialWriteCString(value: [*:0]const u8) void {
+    var index: usize = 0;
+
+    while (value[index] != 0) : (index += 1) {
+        serialWriteByte(value[index]);
+    }
+}
+
 /// Risen kernel entry point as described in build.zig file
 ///
 /// Limine transfers execution to this function after loading
@@ -94,7 +102,29 @@ export fn _start() callconv(.c) noreturn {
     // outb(0x3F8, 'R');
     serialInit();
 
-    serialWriteString("Hello from Risen!\r\n");
+    serialWriteString("\r\n");
+    serialWriteString("Welcome to RisenOS!\r\n");
+
+    // Check whether Limine suports our requested base revision.
+    // Here the value is set to 0 if the revision that we provided which is 6 was accepted.
+    if (limine_requests.base_revision[2] == 0) {
+        serialWriteString("Limine base revision: supported\r\n");
+    } else {
+        serialWriteString("Limine base revision: NOT supported\r\n");
+    }
+
+    // Check whether Limine populated our bootloader information request.
+    if (limine_requests.bootloader_info.response) |response| {
+        serialWriteString("Bootloader name: ");
+        serialWriteCString(response.name);
+
+        serialWriteString("\r\nBootloader version: ");
+        serialWriteCString(response.version);
+
+        serialWriteString("\r\n");
+    } else {
+        serialWriteString("Bootloader information unavailable!\r\n");
+    }
 
     while (true) {
         asm volatile ("hlt");
